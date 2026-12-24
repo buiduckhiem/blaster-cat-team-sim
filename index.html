@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blaster Cat — Mô phỏng lập đội</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#151d33;--line:#2a3656;--text:#f4f7ff;--muted:#9fb0d0;--gold:#ffd34d;--ok:#39d98a;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#24335f,var(--bg));color:var(--text);min-height:100vh}
+main{max-width:980px;margin:auto;padding:20px 16px 40px}h1{font-size:28px;margin:6px 0 4px}.sub{color:var(--muted);margin:0 0 18px}
+.panel{background:rgba(21,29,51,.92);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+button{border:1px solid var(--line);background:#1d2947;color:var(--text);border-radius:12px;padding:10px 14px;font-size:15px;cursor:pointer}button:active{transform:scale(.98)}button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:var(--gold);color:#1a1400;border-color:var(--gold);font-weight:700}.count{font-size:34px;font-weight:800;min-width:54px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.team{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:150px}.team.valid{border-color:var(--ok)}.team.invalid{border-color:var(--bad)}
+.team h2{margin:0 0 4px;font-size:19px}.num{font-size:30px;font-weight:800}.hint{color:var(--muted);font-size:13px;min-height:18px}
+.players{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chip{background:#26365e;border-radius:999px;padding:4px 9px;font-size:13px}.chip.you{background:var(--gold);color:#1a1400;font-weight:700}
+.team .row button{flex:1;padding:8px 6px}.status{font-size:17px;font-weight:650}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.small{color:var(--muted);font-size:14px;line-height:1.5}select{background:#1d2947;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}h1{font-size:24px}.team{min-height:142px;padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Blaster Cat — Lập đội</h1>
+<p class="sub">Bản mô phỏng để xem cách hiển thị và quy luật. Chưa đưa vào bản chính.</p>
+
+<section class="panel">
+<div class="row">
+<div class="grow"><strong>Số người trong phòng</strong><div class="small">Tối đa 20 người. Mỗi đội tối thiểu 2 người.</div></div>
+<button id="minus" aria-label="Giảm người">−</button><div class="count" id="total">20</div><button id="plus" aria-label="Tăng người">+</button>
+</div>
+<div class="row" style="margin-top:14px">
+<button data-preset="2v18">2 chấp 18</button>
+<button data-preset="4x5">4 đội × 5</button>
+<button data-preset="2x10">2 đội × 10</button>
+<button data-preset="random">Chia ngẫu nhiên</button>
+<button id="reset">Đặt lại</button>
+</div>
+</section>
+
+<section class="panel">
+<div class="row"><div class="status grow" id="status"></div><button class="primary" id="start">Bắt đầu</button></div>
+<div class="small" id="detail"></div>
+</section>
+
+<section class="grid" id="teams"></section>
+
+<p class="small">Cách thử: bấm + / − ở từng đội để chuyển người qua lại. Đội có đúng 1 người sẽ báo chưa hợp lệ. Đội đông nhất không được vượt quá tổng số người trừ 2, để luôn còn ít nhất một đội khác có 2 người.</p>
+</main>
+<script>
+const MAX_TEAMS=10,MAX_PLAYERS=20,MIN_TEAM=2;
+let total=20;
+let teams=Array.from({length:MAX_TEAMS},()=>[]);
+function names(){return Array.from({length:total},(_,i)=>i===0?'Bạn':'Người '+(i+1))}
+function rebuild(sizes){
+  const pool=names();teams=Array.from({length:MAX_TEAMS},()=>[]);
+  sizes.forEach((n,i)=>{for(let k=0;k<n&&pool.length;k++)teams[i].push(pool.shift())});
+  while(pool.length)teams[0].push(pool.shift());
+  render();
+}
+function assigned(){return teams.reduce((s,t)=>s+t.length,0)}
+function validity(){
+  const active=teams.filter(t=>t.length>0);
+  const lonely=teams.map((t,i)=>t.length===1?i+1:null).filter(Boolean);
+  const maxAllowed=total-MIN_TEAM;
+  const tooBig=teams.map((t,i)=>t.length>maxAllowed?i+1:null).filter(Boolean);
+  return {active,lonely,tooBig,maxAllowed,ok:active.length>=2&&!lonely.length&&!tooBig.length&&assigned()===total};
+}
+function move(from,to){
+  if(!teams[from].length)return;
+  // Ưu tiên chuyển người không phải Bạn để Bạn ở yên khi thử +/-
+  let idx=teams[from].findIndex(p=>p!=='Bạn');if(idx<0)idx=0;
+  teams[to].push(teams[from].splice(idx,1)[0]);render();
+}
+function addTo(i){
+  const from=teams.findIndex((t,j)=>j!==i&&t.length>0);
+  if(from>=0)move(from,i);
+}
+function removeFrom(i){
+  const to=teams.findIndex((t,j)=>j!==i);
+  move(i,to);
+}
+function render(){
+  document.getElementById('total').textContent=total;
+  document.getElementById('minus').disabled=total<=4;
+  document.getElementById('plus').disabled=total>=MAX_PLAYERS;
+  const v=validity();
+  const status=document.getElementById('status'),detail=document.getElementById('detail'),start=document.getElementById('start');
+  if(v.ok){status.innerHTML='<span class="ok">Hợp lệ — bắt đầu được</span>';detail.textContent=`${v.active.length} đội tham gia · ${total} người · đội đông nhất tối đa ${v.maxAllowed} người.`}
+  else{
+    status.innerHTML='<span class="bad">Chưa bắt đầu được</span>';
+    const reasons=[];
+    if(v.active.length<2)reasons.push('cần ít nhất 2 đội có người');
+    if(v.lonely.length)reasons.push('Đội '+v.lonely.join(', ')+' mới có 1 người, cần thêm ít nhất 1 người nữa');
+    if(v.tooBig.length)reasons.push('Đội '+v.tooBig.join(', ')+' quá đông, tối đa '+v.maxAllowed+' người');
+    detail.textContent=reasons.join(' · ')+'.';
+  }
+  start.disabled=!v.ok;
+  document.getElementById('teams').innerHTML=teams.map((t,i)=>{
+    const cls=t.length===0?'':(t.length>=MIN_TEAM&&t.length<=v.maxAllowed?'valid':'invalid');
+    const hint=t.length===0?'Trống':t.length===1?'Cần thêm 1 người':t.length>v.maxAllowed?'Quá đông':'Hợp lệ';
+    return `<article class="team ${cls}"><h2>Đội ${i+1}</h2><div class="num">${t.length}<span style="font-size:16px;color:var(--muted)"> người</span></div><div class="hint">${hint}</div><div class="players">${t.map(p=>`<span class="chip ${p==='Bạn'?'you':''}">${p}</span>`).join('')}</div><div class="row"><button onclick="removeFrom(${i})" ${!t.length?'disabled':''}>− Bớt</button><button onclick="addTo(${i})">+ Thêm</button></div></article>`;
+  }).join('');
+}
+function preset(name){
+  if(name==='2v18'){total=20;rebuild([2,18])}
+  if(name==='4x5'){total=20;rebuild([5,5,5,5])}
+  if(name==='2x10'){total=20;rebuild([10,10])}
+  if(name==='random'){
+    let sizes=Array(MAX_TEAMS).fill(0),left=total;
+    // Tạo 2-5 đội, mỗi đội ít nhất 2
+    const teamCount=Math.min(5,Math.max(2,Math.floor(total/4)));
+    for(let i=0;i<teamCount;i++){sizes[i]=2;left-=2}
+    while(left>0){sizes[Math.floor(Math.random()*teamCount)]++;left--}
+    rebuild(sizes);
+  }
+}
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>preset(b.dataset.preset));
+document.getElementById('reset').onclick=()=>rebuild([Math.ceil(total/2),Math.floor(total/2)]);
+document.getElementById('minus').onclick=()=>{if(total>4){total--;rebuild([Math.ceil(total/2),Math.floor(total/2)])}};
+document.getElementById('plus').onclick=()=>{if(total<MAX_PLAYERS){total++;rebuild([Math.ceil(total/2),Math.floor(total/2)])}};
+document.getElementById('start').onclick=()=>alert('Mô phỏng: trận sẽ bắt đầu với '+validity().active.length+' đội.');
+rebuild([5,5,5,5]);
+</script>
+</body>
+</html>
