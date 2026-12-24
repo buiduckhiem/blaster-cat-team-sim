@@ -1,128 +1,99 @@
 <!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Blaster Cat — Mô phỏng lập đội</title>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blaster Cat — Mô phỏng phòng và lập đội</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--card:#151d33;--line:#2a3656;--text:#f4f7ff;--muted:#9fb0d0;--gold:#ffd34d;--ok:#39d98a;--bad:#ff6b6b}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#24335f,var(--bg));color:var(--text);min-height:100vh}
-main{max-width:980px;margin:auto;padding:20px 16px 40px}h1{font-size:28px;margin:6px 0 4px}.sub{color:var(--muted);margin:0 0 18px}
-.panel{background:rgba(21,29,51,.92);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
-button{border:1px solid var(--line);background:#1d2947;color:var(--text);border-radius:12px;padding:10px 14px;font-size:15px;cursor:pointer}button:active{transform:scale(.98)}button:disabled{opacity:.4;cursor:not-allowed}
-.primary{background:var(--gold);color:#1a1400;border-color:var(--gold);font-weight:700}.count{font-size:34px;font-weight:800;min-width:54px;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.team{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:150px}.team.valid{border-color:var(--ok)}.team.invalid{border-color:var(--bad)}
-.team h2{margin:0 0 4px;font-size:19px}.num{font-size:30px;font-weight:800}.hint{color:var(--muted);font-size:13px;min-height:18px}
-.players{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chip{background:#26365e;border-radius:999px;padding:4px 9px;font-size:13px}.chip.you{background:var(--gold);color:#1a1400;font-weight:700}
-.team .row button{flex:1;padding:8px 6px}.status{font-size:17px;font-weight:650}.ok{color:var(--ok)}.bad{color:var(--bad)}
-.small{color:var(--muted);font-size:14px;line-height:1.5}select{background:#1d2947;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px}
-@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}h1{font-size:24px}.team{min-height:142px;padding:12px}}
-</style>
-</head>
-<body>
-<main>
-<h1>Blaster Cat — Lập đội</h1>
-<p class="sub">Bản mô phỏng để xem cách hiển thị và quy luật. Chưa đưa vào bản chính.</p>
-
-<section class="panel">
-<div class="row">
-<div class="grow"><strong>Số người trong phòng</strong><div class="small">Tối đa 20 người. Mỗi đội tối thiểu 2 người.</div></div>
-<button id="minus" aria-label="Giảm người">−</button><div class="count" id="total">20</div><button id="plus" aria-label="Tăng người">+</button>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 540px at 50% -10%,#24335f,var(--bg));color:var(--text);min-height:100vh}
+main{max-width:1180px;margin:auto;padding:20px 16px 40px}h1{font-size:28px;margin:6px 0 4px}.sub{color:var(--muted);margin:0 0 16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.small{color:var(--muted);font-size:13px;line-height:1.5}
+button,select{border:1px solid var(--line);background:#1d2947;color:var(--text);border-radius:12px;padding:9px 12px;font-size:14px}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:var(--gold);color:#1a1400;border-color:var(--gold);font-weight:700}.danger{color:#ffb3b3}.on{border-color:var(--gold);color:var(--gold);font-weight:700}
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.phone{background:rgba(13,19,38,.97);border:1px solid var(--line);border-radius:28px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.phone h2{margin:0;font-size:20px}.role{color:var(--gold);font-weight:700}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.team{background:#101830;border:1px solid var(--line);border-radius:14px;padding:11px}
+.team.valid{border-color:var(--ok)}.team.invalid{border-color:var(--bad)}.team h3{margin:0;font-size:16px}.num{font-size:24px;font-weight:800}.hint{color:var(--muted);font-size:12px;min-height:16px}
+.players{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.chip{background:#26365e;border-radius:999px;padding:3px 8px;font-size:12px}.chip.me{background:var(--gold);color:#1a1400;font-weight:700}
+.team button{width:100%;padding:8px}.status{font-weight:650}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.members{display:grid;gap:7px;margin-top:10px}.member{display:flex;gap:8px;align-items:center;background:#101830;border:1px solid var(--line);border-radius:11px;padding:7px 9px;font-size:14px}.member button{padding:5px 8px}
+.notes{margin:8px 0 0;padding-left:19px;line-height:1.65;font-size:14px}.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);font-size:12px}
+@media(max-width:820px){.phones{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Blaster Cat — Phòng và lập đội</h1>
+<p class="sub">Hai giao diện trên cùng một trang, dùng chung một phòng. Bên trái là chủ phòng, bên phải là thành viên. Không có đội trưởng: ai cũng tự vào đội mình muốn, không ai loại được ai khỏi đội. Chưa đưa vào bản chính.</p>
+<div class="row" style="margin-bottom:16px"><button data-preset="2v18">2 chấp 18</button><button data-preset="4x5">4 đội × 5</button><button data-preset="2x10">2 đội × 10</button><button data-preset="random">Chia ngẫu nhiên</button><span class="small">Các nút này chỉ để xếp mẫu thử nhanh.</span></div>
+<div class="phones">
+<section class="phone" id="hostView"></section>
+<section class="phone" id="memberView"></section>
 </div>
-<div class="row" style="margin-top:14px">
-<button data-preset="2v18">2 chấp 18</button>
-<button data-preset="4x5">4 đội × 5</button>
-<button data-preset="2x10">2 đội × 10</button>
-<button data-preset="random">Chia ngẫu nhiên</button>
-<button id="reset">Đặt lại</button>
-</div>
-</section>
-
-<section class="panel">
-<div class="row"><div class="status grow" id="status"></div><button class="primary" id="start">Bắt đầu</button></div>
-<div class="small" id="detail"></div>
-</section>
-
-<section class="grid" id="teams"></section>
-
-<p class="small">Cách thử: bấm + / − ở từng đội để chuyển người qua lại. Đội có đúng 1 người sẽ báo chưa hợp lệ. Đội đông nhất không được vượt quá tổng số người trừ 2, để luôn còn ít nhất một đội khác có 2 người.</p>
 </main>
 <script>
 const MAX_TEAMS=10,MAX_PLAYERS=20,MIN_TEAM=2;
-let total=20;
-let teams=Array.from({length:MAX_TEAMS},()=>[]);
-function names(){return Array.from({length:total},(_,i)=>i===0?'Bạn':'Người '+(i+1))}
-function rebuild(sizes){
-  const pool=names();teams=Array.from({length:MAX_TEAMS},()=>[]);
-  sizes.forEach((n,i)=>{for(let k=0;k<n&&pool.length;k++)teams[i].push(pool.shift())});
-  while(pool.length)teams[0].push(pool.shift());
-  render();
+let nextId=21,publicRoom=true,locked=false,mode='team',members=[],notes=[];
+function note(m){notes.unshift(m);if(notes.length>10)notes.pop()}
+function seed(sizes){members=[];let n=1;sizes.forEach((c,team)=>{for(let k=0;k<c;k++){members.push({name:n===1?'Bạn':'Người '+n,team});n++}});nextId=n;render()}
+function teams(){const t=Array.from({length:MAX_TEAMS},()=>[]);members.forEach(m=>t[m.team].push(m));return t}
+function validity(){const t=teams(),active=t.filter(x=>x.length>0),lonely=t.map((x,i)=>x.length===1?i+1:null).filter(Boolean),maxAllowed=members.length-MIN_TEAM,tooBig=t.map((x,i)=>x.length>maxAllowed?i+1:null).filter(Boolean);
+return{t,active,lonely,tooBig,maxAllowed,ok:mode==='survival'?members.length>=2:(active.length>=2&&!lonely.length&&!tooBig.length)}}
+function joinTeam(who,i){const m=members[who];if(!m||m.team===i)return;
+ if(teams()[i].length+1>members.length-MIN_TEAM){note(m.name+' không vào được Đội '+(i+1)+' vì đội sẽ quá đông, phải chừa ít nhất 2 người cho đội khác.');render();return}
+ m.team=i;note(m.name+' đã vào Đội '+(i+1)+'.');render()}
+function kick(idx){const m=members[idx];if(!m||idx===0)return;members.splice(idx,1);note('Chủ phòng đã loại '+m.name+' khỏi phòng.');render()}
+function leaveMember(){const m=members[1];if(!m)return;members.splice(1,1);note(m.name+' đã rời phòng.');render()}
+function roomLine(){return `${members.length}/20 người · ${locked?'Đang khóa':publicRoom?'Công khai':'Không công khai, vào bằng mã'} · ${mode==='team'?'Chiến đấu đội':'Sinh tồn'} · Mã CAT-2026`}
+function statusHtml(v){
+ if(mode==='survival')return `<div class="status ok">Sinh tồn — không chia đội</div><div class="small">${members.length} người, ai cũng là đối thủ của nhau.</div>`;
+ if(v.ok)return `<div class="status ok">Hợp lệ — bắt đầu được</div><div class="small">${v.active.length} đội · ${members.length} người · đội đông nhất tối đa ${v.maxAllowed} người.</div>`;
+ const r=[];if(v.active.length<2)r.push('cần ít nhất 2 đội có người');
+ if(v.lonely.length)r.push('Đội '+v.lonely.join(', ')+' mới có 1 người');
+ if(v.tooBig.length)r.push('Đội '+v.tooBig.join(', ')+' quá đông, tối đa '+v.maxAllowed+' người');
+ return `<div class="status bad">Chưa bắt đầu được</div><div class="small">${r.join(' · ')}.</div>`;
 }
-function assigned(){return teams.reduce((s,t)=>s+t.length,0)}
-function validity(){
-  const active=teams.filter(t=>t.length>0);
-  const lonely=teams.map((t,i)=>t.length===1?i+1:null).filter(Boolean);
-  const maxAllowed=total-MIN_TEAM;
-  const tooBig=teams.map((t,i)=>t.length>maxAllowed?i+1:null).filter(Boolean);
-  return {active,lonely,tooBig,maxAllowed,ok:active.length>=2&&!lonely.length&&!tooBig.length&&assigned()===total};
+function teamsHtml(v,who){
+ if(mode!=='team')return '';
+ return `<div class="grid">${v.t.map((t,i)=>{
+  const cls=t.length===0?'':(t.length>=MIN_TEAM&&t.length<=v.maxAllowed?'valid':'invalid');
+  const hint=t.length===0?'Trống':t.length===1?'Cần thêm 1 người':t.length>v.maxAllowed?'Quá đông':'Hợp lệ';
+  const mine=members[who]&&members[who].team===i;
+  return `<article class="team ${cls}"><h3>Đội ${i+1}</h3><div class="num">${t.length}<span style="font-size:13px;color:var(--muted)"> người</span></div><div class="hint">${hint}</div><div class="players">${t.map(m=>`<span class="chip ${members[who]&&m.name===members[who].name?'me':''}">${m.name}</span>`).join('')}</div><button onclick="joinTeam(${who},${i})" ${mine?'disabled':''}>${mine?'Đang ở đội này':'Vào đội này'}</button></article>`}).join('')}</div>`;
 }
-function move(from,to){
-  if(!teams[from].length)return;
-  // Ưu tiên chuyển người không phải Bạn để Bạn ở yên khi thử +/-
-  let idx=teams[from].findIndex(p=>p!=='Bạn');if(idx<0)idx=0;
-  teams[to].push(teams[from].splice(idx,1)[0]);render();
-}
-function addTo(i){
-  const from=teams.findIndex((t,j)=>j!==i&&t.length>0);
-  if(from>=0)move(from,i);
-}
-function removeFrom(i){
-  const to=teams.findIndex((t,j)=>j!==i);
-  move(i,to);
-}
+function notesHtml(){return `<div class="panel"><strong>Thông báo cho cả phòng</strong><ul class="notes">${notes.map(n=>`<li>${n}</li>`).join('')||'<li class="small">Chưa có thông báo.</li>'}</ul></div>`}
 function render(){
-  document.getElementById('total').textContent=total;
-  document.getElementById('minus').disabled=total<=4;
-  document.getElementById('plus').disabled=total>=MAX_PLAYERS;
-  const v=validity();
-  const status=document.getElementById('status'),detail=document.getElementById('detail'),start=document.getElementById('start');
-  if(v.ok){status.innerHTML='<span class="ok">Hợp lệ — bắt đầu được</span>';detail.textContent=`${v.active.length} đội tham gia · ${total} người · đội đông nhất tối đa ${v.maxAllowed} người.`}
-  else{
-    status.innerHTML='<span class="bad">Chưa bắt đầu được</span>';
-    const reasons=[];
-    if(v.active.length<2)reasons.push('cần ít nhất 2 đội có người');
-    if(v.lonely.length)reasons.push('Đội '+v.lonely.join(', ')+' mới có 1 người, cần thêm ít nhất 1 người nữa');
-    if(v.tooBig.length)reasons.push('Đội '+v.tooBig.join(', ')+' quá đông, tối đa '+v.maxAllowed+' người');
-    detail.textContent=reasons.join(' · ')+'.';
-  }
-  start.disabled=!v.ok;
-  document.getElementById('teams').innerHTML=teams.map((t,i)=>{
-    const cls=t.length===0?'':(t.length>=MIN_TEAM&&t.length<=v.maxAllowed?'valid':'invalid');
-    const hint=t.length===0?'Trống':t.length===1?'Cần thêm 1 người':t.length>v.maxAllowed?'Quá đông':'Hợp lệ';
-    return `<article class="team ${cls}"><h2>Đội ${i+1}</h2><div class="num">${t.length}<span style="font-size:16px;color:var(--muted)"> người</span></div><div class="hint">${hint}</div><div class="players">${t.map(p=>`<span class="chip ${p==='Bạn'?'you':''}">${p}</span>`).join('')}</div><div class="row"><button onclick="removeFrom(${i})" ${!t.length?'disabled':''}>− Bớt</button><button onclick="addTo(${i})">+ Thêm</button></div></article>`;
-  }).join('');
+ const v=validity();
+ document.getElementById('hostView').innerHTML=`
+  <div class="row"><h2 class="grow">Giao diện chủ phòng</h2><span class="role">Bạn</span></div>
+  <div class="small">${roomLine()}</div>
+  <div class="panel"><strong>Quyền của chủ phòng</strong>
+   <div class="row" style="margin-top:10px"><button class="${publicRoom?'on':''}" onclick="toggleVis()">${publicRoom?'Bỏ công khai':'Công khai phòng'}</button>
+   <button class="${locked?'on':''}" onclick="toggleLock()">${locked?'Mở khóa phòng':'Khóa phòng'}</button></div>
+   <div class="row" style="margin-top:10px"><label>Chế độ <select onchange="setMode(this.value)"><option value="team" ${mode==='team'?'selected':''}>Chiến đấu đội</option><option value="survival" ${mode==='survival'?'selected':''}>Sinh tồn</option></select></label>
+   <button onclick="addMember()" ${locked||members.length>=MAX_PLAYERS?'disabled':''}>+ Thêm người vào phòng</button></div>
+   <div class="small" style="margin-top:8px">Mặc định phòng công khai. Bỏ công khai thì chỉ vào bằng mã. Khóa phòng thì không ai vào thêm được.</div></div>
+  <div class="panel">${statusHtml(v)}<button class="primary" style="margin-top:10px" ${v.ok?'':'disabled'} onclick="startMatch()">Bắt đầu</button></div>
+  ${teamsHtml(v,0)}
+  <div class="panel"><strong>Thành viên</strong><div class="small">Chỉ chủ phòng mới loại được thành viên khỏi phòng.</div>
+   <div class="members">${members.map((m,i)=>`<div class="member"><span class="grow">${m.name}${i===0?' (chủ phòng)':''}${mode==='team'?' · Đội '+(m.team+1):''}</span>${i>0?`<button class="danger" onclick="kick(${i})">Loại khỏi phòng</button>`:''}</div>`).join('')}</div></div>
+  ${notesHtml()}`;
+ const memberName=members[1]?members[1].name:'(đã rời phòng)';
+ document.getElementById('memberView').innerHTML=`
+  <div class="row"><h2 class="grow">Giao diện thành viên</h2><span class="role">${memberName}</span></div>
+  <div class="small">${roomLine()}</div>
+  <div class="panel"><strong>Quyền của thành viên</strong><div class="small" style="margin-top:6px">Tự vào bất kỳ đội nào đúng quy luật. Không loại được ai khỏi đội, không khóa được phòng, không đổi được chế độ.</div>
+   <div class="row" style="margin-top:10px"><button onclick="leaveMember()" ${members[1]?'':'disabled'}>Rời phòng</button></div></div>
+  <div class="panel">${statusHtml(v)}<div class="small" style="margin-top:6px">Chủ phòng là người bắt đầu trận.</div></div>
+  ${members[1]?teamsHtml(v,1):'<div class="panel">Bạn đã rời phòng. Bấm một mẫu xếp đội ở trên để thử lại.</div>'}
+  <div class="panel"><strong>Thành viên</strong><div class="members">${members.map((m,i)=>`<div class="member"><span class="grow">${m.name}${i===0?' (chủ phòng)':''}${mode==='team'?' · Đội '+(m.team+1):''}</span></div>`).join('')}</div></div>
+  ${notesHtml()}`;
 }
-function preset(name){
-  if(name==='2v18'){total=20;rebuild([2,18])}
-  if(name==='4x5'){total=20;rebuild([5,5,5,5])}
-  if(name==='2x10'){total=20;rebuild([10,10])}
-  if(name==='random'){
-    let sizes=Array(MAX_TEAMS).fill(0),left=total;
-    // Tạo 2-5 đội, mỗi đội ít nhất 2
-    const teamCount=Math.min(5,Math.max(2,Math.floor(total/4)));
-    for(let i=0;i<teamCount;i++){sizes[i]=2;left-=2}
-    while(left>0){sizes[Math.floor(Math.random()*teamCount)]++;left--}
-    rebuild(sizes);
-  }
-}
+function toggleVis(){publicRoom=!publicRoom;note(publicRoom?'Chủ phòng đã công khai phòng, mọi người đều thấy.':'Chủ phòng đã bỏ công khai phòng, chỉ vào được bằng mã.');render()}
+function toggleLock(){locked=!locked;note(locked?'Chủ phòng đã khóa phòng, không ai vào thêm được.':'Chủ phòng đã mở khóa phòng.');render()}
+function setMode(m){mode=m;note('Chủ phòng đã chọn chế độ '+(mode==='team'?'Chiến đấu đội':'Sinh tồn')+'.');render()}
+function addMember(){if(locked){note('Phòng đang khóa, người mới không vào được.');render();return}if(members.length>=MAX_PLAYERS)return;
+ const m={name:'Người '+nextId++,team:0};members.push(m);note(m.name+' đã vào phòng'+(publicRoom?'':' bằng mã')+'.');render()}
+function startMatch(){note('Chủ phòng đã bắt đầu trận.');render();alert('Mô phỏng: trận bắt đầu.')}
+function preset(name){if(name==='2v18')seed([2,18]);if(name==='4x5')seed([5,5,5,5]);if(name==='2x10')seed([10,10]);
+ if(name==='random'){let s=Array(MAX_TEAMS).fill(0),left=20;for(let i=0;i<4;i++){s[i]=2;left-=2}while(left>0){s[Math.floor(Math.random()*4)]++;left--}seed(s)}
+ note('Đã xếp lại đội theo mẫu thử.');render()}
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>preset(b.dataset.preset));
-document.getElementById('reset').onclick=()=>rebuild([Math.ceil(total/2),Math.floor(total/2)]);
-document.getElementById('minus').onclick=()=>{if(total>4){total--;rebuild([Math.ceil(total/2),Math.floor(total/2)])}};
-document.getElementById('plus').onclick=()=>{if(total<MAX_PLAYERS){total++;rebuild([Math.ceil(total/2),Math.floor(total/2)])}};
-document.getElementById('start').onclick=()=>alert('Mô phỏng: trận sẽ bắt đầu với '+validity().active.length+' đội.');
-rebuild([5,5,5,5]);
-</script>
-</body>
-</html>
+seed([5,5,5,5]);note('Bạn đã tạo phòng. Phòng đang công khai.');render();
+</script></body></html>
